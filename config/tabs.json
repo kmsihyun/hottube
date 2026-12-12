@@ -84,6 +84,63 @@
         "name": "Al Jazeera English",
         "handle": "@aljazeeraenglish"
       }
+    ],
+    "gen1020": [
+      {
+        "name": "침착맨",
+        "handle": "@ChimChakMan_Official"
+      },
+      {
+        "name": "햄쩌"
+      },
+      {
+        "name": "LeoJ Makeup"
+      },
+      {
+        "name": "미미미누"
+      },
+      {
+        "name": "지무비 : G Movie"
+      },
+      {
+        "name": "1분만"
+      },
+      {
+        "name": "보다 BODA"
+      }
+    ],
+    "gen2030": [
+      {
+        "name": "RYUCAMP"
+      },
+      {
+        "name": "곽튜브"
+      },
+      {
+        "name": "추성훈"
+      },
+      {
+        "name": "피식대학"
+      },
+      {
+        "name": "짠한형 신동엽"
+      }
+    ],
+    "gen4050": [
+      {
+        "name": "김치와 바게뜨"
+      },
+      {
+        "name": "슈카월드",
+        "handle": "@syukaworld"
+      },
+      {
+        "name": "삼프로TV",
+        "handle": "@3protv"
+      },
+      {
+        "name": "김대석 셰프TV"
+      }
     ]
   },
   "keywords": {
@@ -145,6 +202,13 @@
           "q": "밈 레전드",
           "days": 14,
           "max": 15
+        },
+        {
+          "type": "channels",
+          "group": "gen1020",
+          "max": 20,
+          "days": 14,
+          "perChannel": 3
         }
       ],
       "sort": "views",
@@ -179,6 +243,13 @@
           "q": "브이로그",
           "days": 7,
           "max": 10
+        },
+        {
+          "type": "channels",
+          "group": "gen2030",
+          "max": 15,
+          "days": 14,
+          "perChannel": 3
         }
       ],
       "sort": "views",
@@ -213,6 +284,13 @@
           "q": "경제 해설",
           "days": 7,
           "max": 15
+        },
+        {
+          "type": "channels",
+          "group": "gen4050",
+          "max": 12,
+          "days": 14,
+          "perChannel": 4
         }
       ],
       "sort": "views",
@@ -453,5 +531,6 @@
       "sort": "views",
       "limit": 50
     }
-  ]
+  ],
+  "_세대별채널근거": "gen1020~gen4050 채널 목록의 근거는 docs/age-sources.md 에 있어요. 1년에 한두 번 새 자료로 다시 확인하세요."
 }
