@@ -117,6 +117,22 @@ dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
 .ctl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
 .ctl .seek{flex:1}
 .ctl .vol{width:70px;flex:none}
+.ctl button.on{background:#fff;color:#111}
+.ctl .cc{font:800 11px/1 sans-serif;letter-spacing:.5px}
+.menu{position:absolute;right:12px;bottom:66px;z-index:4;background:rgba(20,20,20,.96);color:#fff;border-radius:12px;padding:10px;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu h4{margin:6px 6px 6px;font-size:12px;font-weight:700;opacity:.6}
+.menu .opts{display:flex;flex-wrap:wrap;gap:6px;margin:0 4px 8px}
+.menu .opts button{width:auto;height:30px;padding:0 10px;border-radius:15px;border:0;background:rgba(255,255,255,.1);color:#fff;font:600 13px/1 "Noto Sans KR",sans-serif;cursor:pointer}
+.menu .opts button[aria-pressed=true]{background:var(--red)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.stats span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--chip);font-size:13px;font-weight:600}
+.stats svg{width:16px;height:16px;fill:currentColor}
+.stats .lk svg{fill:var(--red)}
+.chat{border-top:1px solid var(--line);height:360px}
+.chat[hidden]{display:none}
+.chat iframe{width:100%;height:100%;border:0;display:block}
+.chat p{margin:0;padding:20px;color:var(--sub);font-size:14px;text-align:center}
 .pv:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
 .pv:fullscreen .player{flex:1;aspect-ratio:auto}
 @media(max-width:600px){.ctl{gap:6px;padding:8px}.ctl .vol,.ctl .tm,#mute{display:none}.ctl button{width:34px;height:34px}.xbtn{top:-14px;right:-6px}}
@@ -200,12 +216,21 @@ footer div{max-width:1400px;margin:0 auto;padding:20px}
       <input type="range" class="seek" id="seek" min="0" max="1000" value="0" aria-label="재생 위치">
       <button id="mute" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24" id="mutei"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
       <input type="range" class="vol" id="vol" min="0" max="100" value="100" aria-label="음량">
+      <button id="ccb" class="cc" aria-label="자막 켜기/끄기" title="자막">CC</button>
+      <button id="chatb" aria-label="채팅 보기" title="채팅"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3zm3 5v2h10V9zm0-3v2h10V6zm0 6v2h7v-2z"/></svg></button>
+      <button id="setb" aria-label="설정" title="설정"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
       <button id="fs" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg></button>
+    </div>
+    <div class="menu" id="menu" hidden>
+      <h4>재생 속도</h4><div class="opts" id="spd"></div>
+      <h4>자막</h4><div class="opts" id="cco"></div>
     </div>
   </div>
   <div class="info"><h2 id="vt"></h2><p id="vm"></p>
+    <div class="stats" id="stats"></div>
     <div class="acts"><a class="yt" id="vl" target="_blank" rel="noopener">유튜브에서 보기</a></div>
   </div>
+  <div class="chat" id="chat" hidden></div>
 </dialog>
 <script>
 {
@@ -370,29 +395,74 @@ async function play(list, i, sh) {
   idx = i; const v = playList[i];
   $('dlg').classList.toggle('vert', vert);
   $('vt').textContent = v.title;
-  $('vm').textContent = `${v.channel} · 조회수 ${fmtViews(+v.views || 0)} · ${ago(v.published)}`;
+  $('vm').textContent = `${v.channel} · ${ago(v.published)}`;
+  const num = n => fmtViews(+n || 0).replace(/회$/, '');
+  $('stats').innerHTML =
+    `<span title="조회수"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>조회수 ${num(v.views)}회</span>` +
+    (v.likes ? `<span class="lk" title="좋아요"><svg viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 12 2 8.3A5.3 5.3 0 0 1 7.5 3 6 6 0 0 1 12 5.1 6 6 0 0 1 16.5 3 5.3 5.3 0 0 1 22 8.3c0 3.7-3.4 6.7-8.6 11.4z"/></svg>좋아요 ${num(v.likes)}</span>` : '') +
+    (v.subs ? `<span title="구독자"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4zm8 0h-1a4.8 4.8 0 0 1 2 4v2h7v-2c0-2.7-5.3-4-8-4z"/></svg>구독자 ${num(v.subs)}명</span>` : '');
+  chatVideo = v; showChat(chatOpen);
   $('vl').href = vert ? `https://www.youtube.com/shorts/${encodeURIComponent(v.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
   $('prev').disabled = i === 0; $('next').disabled = i === playList.length - 1;
   if (!$('dlg').open) $('dlg').showModal();
   await loadAPI();
-  if (yt) { yt.loadVideoById(v.id); }
+  if (yt) { yt.loadVideoById(v.id); setTimeout(() => { yt?.setPlaybackRate?.(speed); if (ccLang) applyCC(); }, 800); }
   else {
     yt = new YT.Player('player', {
       host: 'https://www.youtube-nocookie.com', videoId: v.id,
-      playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0 },
-      events: { onReady: e => { e.target.setVolume(+$('vol').value); e.target.playVideo(); }, onStateChange: e => { if (e.data === 0 && idx < playList.length - 1) play(null, idx + 1); sync(); } }
+      playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0, cc_lang_pref: 'ko', hl: 'ko' },
+      events: { onReady: e => { e.target.setVolume(+$('vol').value); e.target.setPlaybackRate(speed); e.target.playVideo(); if (ccLang) setTimeout(applyCC, 800); }, onStateChange: e => { if (e.data === 0 && idx < playList.length - 1) play(null, idx + 1); sync(); } }
     });
   }
   clearInterval(tick); tick = setInterval(sync, 250);
 }
 function closePlayer() {
   clearInterval(tick);
+  $('menu').hidden = true; $('setb').classList.remove('on'); showChat(false);
   try { yt?.destroy(); } catch {}
   yt = null;
   $('player').replaceWith(Object.assign(document.createElement('div'), { id: 'player' }));
   if (document.fullscreenElement) document.exitFullscreen?.();
   if ($('dlg').open) $('dlg').close();
 }
+// ── 설정, 자막, 채팅 ──
+let ccLang = '', speed = 1, chatOpen = false, chatVideo = null;
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const CCS = [['', '끄기'], ['ko', '한국어'], ['en', 'English']];
+function renderMenu() {
+  $('spd').innerHTML = SPEEDS.map(x => `<button data-spd="${x}" aria-pressed="${x === speed}">${x === 1 ? '보통' : x + 'x'}</button>`).join('');
+  $('cco').innerHTML = CCS.map(([k, l]) => `<button data-cc="${k}" aria-pressed="${k === ccLang}">${l}</button>`).join('');
+  $('ccb').classList.toggle('on', !!ccLang);
+}
+function applyCC() {
+  if (!yt?.loadModule) return;
+  try {
+    if (ccLang) { yt.loadModule('captions'); yt.setOption('captions', 'track', { languageCode: ccLang }); }
+    else { yt.setOption('captions', 'track', {}); yt.unloadModule('captions'); }
+  } catch {}
+  renderMenu();
+}
+function showChat(open) {
+  chatOpen = open;
+  const v = chatVideo, live = v && v.live === 'live';
+  $('chatb').classList.toggle('on', open);
+  $('chat').hidden = !open;
+  if (!open) { $('chat').innerHTML = ''; return; }
+  $('chat').innerHTML = live
+    ? `<iframe src="https://www.youtube.com/live_chat?v=${encodeURIComponent(v.id)}&embed_domain=${encodeURIComponent(location.hostname)}" title="실시간 채팅"></iframe>`
+    : '<p>채팅은 실시간 방송(LIVE) 영상에서만 볼 수 있어요.</p>';
+  $('chat').style.height = live ? '' : 'auto';
+}
+$('setb').onclick = e => { e.stopPropagation(); renderMenu(); $('menu').hidden = !$('menu').hidden; $('setb').classList.toggle('on', !$('menu').hidden); };
+$('menu').addEventListener('click', e => {
+  const sp = e.target.closest('[data-spd]'), cc = e.target.closest('[data-cc]');
+  if (sp) { speed = +sp.dataset.spd; yt?.setPlaybackRate?.(speed); renderMenu(); }
+  if (cc) { ccLang = cc.dataset.cc; applyCC(); }
+});
+$('ccb').onclick = () => { ccLang = ccLang ? '' : 'ko'; applyCC(); };
+$('chatb').onclick = () => showChat(!chatOpen);
+document.addEventListener('click', e => { if (!$('menu').hidden && !e.target.closest('#menu,#setb')) { $('menu').hidden = true; $('setb').classList.remove('on'); } });
+renderMenu();
 const toggle = () => { if (!yt?.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); setTimeout(sync, 50); };
 $('pp').onclick = toggle;
 const jump = n => { if (yt?.getCurrentTime) { yt.seekTo(Math.max(0, yt.getCurrentTime() + n), true); setTimeout(sync, 50); } };

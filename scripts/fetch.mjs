@@ -137,11 +137,15 @@ async function channels(src) {
 // ── 한국 영상 판별 ──────────────────────────────
 // 제목에 한글이 있거나, 영상 언어가 한국어이거나, 채널 국가가 한국이면 한국 영상으로 봐요.
 const channelCountry = new Map();
+const channelSubs = new Map();
 async function loadCountries(ids) {
   const need = [...new Set(ids)].filter(id => id && !channelCountry.has(id));
   for (let i = 0; i < need.length; i += 50) {
-    const r = await yt('channels', { part: 'snippet', id: need.slice(i, i + 50).join(','), maxResults: 50 });
-    for (const c of r.items || []) channelCountry.set(c.id, c.snippet.country || '');
+    const r = await yt('channels', { part: 'snippet,statistics', id: need.slice(i, i + 50).join(','), maxResults: 50 });
+    for (const c of r.items || []) {
+      channelCountry.set(c.id, c.snippet.country || '');
+      if (!c.statistics?.hiddenSubscriberCount) channelSubs.set(c.id, Number(c.statistics?.subscriberCount || 0));
+    }
     for (const id of need.slice(i, i + 50)) if (!channelCountry.has(id)) channelCountry.set(id, '');
   }
 }
@@ -207,7 +211,7 @@ async function buildTab(tab) {
     const n = {};
     for (const v of all) v.rank = n[v.region] = (n[v.region] || 0) + 1;
   }
-  for (const v of all) { delete v.short; delete v.playlist; delete v.lang; delete v.source; delete v.cat; }
+  for (const v of all) { if (channelSubs.has(v.channelId)) v.subs = channelSubs.get(v.channelId); delete v.short; delete v.playlist; delete v.lang; delete v.source; delete v.cat; }
   results[tab.id] = all;
   return all;
 }
