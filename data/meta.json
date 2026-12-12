@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T13:45:12.451Z",
+ "updated": "2026-12-12T13:47:08.127Z",
  "tabs": [
   {
    "id": "home",
@@ -43,11 +43,11 @@
   },
   {
    "id": "politics",
-   "count": 35
+   "count": 45
   },
   {
    "id": "domestic",
-   "count": 29
+   "count": 36
   },
   {
    "id": "world",
@@ -58,5 +58,5 @@
    "count": 79
   }
  ],
- "quotaUnits": 1889
+ "quotaUnits": 1869
 }

@@ -88,5 +88,15 @@
   "id": "UCNye-wNBqNL5ZzHSJj3l8Bg",
   "title": "Al Jazeera English",
   "uploads": "UUNye-wNBqNL5ZzHSJj3l8Bg"
+ },
+ "KBS News": {
+  "id": "UCcQTRi69dsVYHN3exePtZ1A",
+  "title": "KBS News",
+  "uploads": "UUcQTRi69dsVYHN3exePtZ1A"
+ },
+ "MBN News": {
+  "id": "UCG9aFJTZ-lMCHAiO1KJsirg",
+  "title": "MBN News",
+  "uploads": "UUG9aFJTZ-lMCHAiO1KJsirg"
  }
 }
