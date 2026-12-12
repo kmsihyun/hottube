@@ -1,0 +1,62 @@
+{
+ "updated": "2026-12-12T13:45:12.451Z",
+ "tabs": [
+  {
+   "id": "home",
+   "count": 60
+  },
+  {
+   "id": "hype1020",
+   "count": 50
+  },
+  {
+   "id": "after2030",
+   "count": 50
+  },
+  {
+   "id": "age4050",
+   "count": 50
+  },
+  {
+   "id": "age60",
+   "count": 50
+  },
+  {
+   "id": "meme",
+   "count": 40
+  },
+  {
+   "id": "hot",
+   "count": 50
+  },
+  {
+   "id": "ent",
+   "count": 40
+  },
+  {
+   "id": "kpop",
+   "count": 50
+  },
+  {
+   "id": "fancam",
+   "count": 38
+  },
+  {
+   "id": "politics",
+   "count": 35
+  },
+  {
+   "id": "domestic",
+   "count": 29
+  },
+  {
+   "id": "world",
+   "count": 45
+  },
+  {
+   "id": "global",
+   "count": 79
+  }
+ ],
+ "quotaUnits": 1889
+}
