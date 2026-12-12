@@ -44,7 +44,14 @@ nav.drag a{pointer-events:none}
 .arr.r{right:0;text-align:right;padding-right:14px;background:linear-gradient(270deg,var(--bg) 55%,transparent)}
 nav a{flex:none;height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--chip);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s}
 nav a:hover{background:var(--chip2)}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700;gap:7px;padding-left:10px;box-shadow:0 2px 0 var(--red)}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:3px;background:var(--red);border-radius:1px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.now{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px}
+.now::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
 
 .hero{background:var(--red);color:#fff;overflow:hidden;position:relative}
 .hero div{max-width:1400px;margin:0 auto;padding:30px 20px 28px;position:relative}
@@ -100,7 +107,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .acts .yt{background:var(--red);color:#fff}
 .acts .x{margin-left:auto}
 
-.sec{margin:8px 0 44px}
+.sec{margin:8px 0 44px;scroll-margin-top:130px}
 .sec header{position:static;border:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:none}
 .sec h2{margin:0;font:400 26px/1.15 "Black Han Sans",sans-serif}
 .sec h2 em{font-style:normal;color:var(--red)}
@@ -116,6 +123,17 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .more{display:flex;justify-content:center;margin-top:18px}
 .more button{height:40px;padding:0 28px;border-radius:20px;border:1px solid var(--chip2);background:var(--bg);font-weight:700;cursor:pointer;font-size:14px}
 .more button:hover{background:var(--chip)}
+.more button+button{margin-left:8px}
+.all{margin:12px 0 40px}
+.all>button{width:100%;min-height:64px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;font:400 20px/1.2 "Black Han Sans",sans-serif;padding:12px 20px}
+.all>button:hover{background:var(--red2)}
+.all>button small{font:500 13px/1.3 "Noto Sans KR",sans-serif;opacity:.9}
+.all>button b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--red);font:700 16px/1 sans-serif;transition:transform .2s}
+.all.open>button b{transform:rotate(180deg)}
+.all.end>button{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.chips a{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--chip);text-decoration:none;font-size:14px}
+.chips a:hover{background:var(--chip2)}
 .th.sh{aspect-ratio:9/16}
 .grid.shorts{grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr))}
 dialog.vert{width:min(420px,96vw)}
@@ -186,7 +204,7 @@ async function tabData(id) {
 
 function renderNav() {
   $('nav').innerHTML = tabs.map(t =>
-    `<a href="#${t.id}"${cur && cur.id === t.id ? ' aria-current="page"' : ''}>${esc(t.id === 'home' ? '전체' : t.label)}</a>`).join('');
+    (cur && cur.id === t.id ? `<a href="#${t.id}" aria-current="page"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : `<a href="#${t.id}">`) + `${esc(t.id === 'home' ? '전체' : t.label)}</a>`).join('');
   $('nav').querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   window.navArrows?.();
 }
@@ -203,14 +221,14 @@ function renderHead() {
     memeTimer = setInterval(swap, 6000);
   } else {
     $('head').className = 'plain';
-    $('head').innerHTML = `<div><h1>${esc(t.label)}</h1><p>${esc(AGE_LINES[t.id] || t.desc)}</p></div>`;
+    $('head').innerHTML = `<div><span class="now">지금 보고 있는 탭</span><h1>${esc(t.label)}</h1><p>${esc(AGE_LINES[t.id] || t.desc)}</p></div>`;
   }
 }
 
 function skeleton() { $('grid').className = 'grid'; $('grid').innerHTML = Array(8).fill('<div class="card sk"><div class="th"></div><div class="meta"><div style="flex:1"><i></i><i style="width:60%"></i></div></div></div>').join(''); }
 
 function card(v, i, list, opt = {}) {
-  const sh = cur.shorts;
+  const sh = opt.sh ?? cur.shorts;
   return `<button class="card" data-l="${list}" data-i="${i}">
     <div class="th${sh ? ' sh' : ''}"><img loading="lazy" src="${esc(sh ? `https://i.ytimg.com/vi/${v.id}/oar2.jpg` : v.thumb)}" alt=""${sh ? ` onerror="this.onerror=null;this.src='${esc(v.thumb)}'"` : ''}>
       ${opt.rank ? `<span class="rank">${opt.rank}</span>` : ''}
@@ -227,8 +245,8 @@ async function open(id) {
   renderNav(); renderHead(); skeleton();
   $('bar').hidden = cur.id === 'home';
   if (cur.id === 'home') {
-    const ids = cur.sections || [];
-    sections = await Promise.all(ids.map(async sid => ({ tab: tabs.find(t => t.id === sid), videos: await tabData(sid), n: STEP })));
+    const mk = async (sid, extra) => ({ tab: tabs.find(t => t.id === sid), videos: await tabData(sid), n: STEP, extra });
+    sections = await Promise.all([...(cur.sections || []).map(id => mk(id, false)), ...(cur.moreSections || []).map(id => mk(id, true))]);
     sections = sections.filter(s => s.tab);
   } else {
     videos = await tabData(cur.id);
@@ -243,6 +261,22 @@ function draw() { cur.id === 'home' ? drawHome() : drawTab(); }
 
 const match = q => v => !q || (v.title + ' ' + v.channel).toLowerCase().includes(q);
 
+let homeOpen = false;
+function secHTML(s, si, q) {
+  const all = s.videos.filter(match(q));
+  lists['s' + si] = all;
+  const vis = all.slice(0, s.n);
+  const sh = !!s.tab.shorts;
+  const parts = s.tab.label.split(' ');
+  const title = /^\d/.test(parts[0]) ? `<em>${esc(parts[0])}</em> ${esc(parts.slice(1).join(' '))}` : esc(s.tab.label);
+  const left = all.length - s.n;
+  const btns = (left > 0 ? `<button data-more="${si}">더보기 (${Math.min(STEP, left)}개 더)</button>` : '') + (s.n > STEP ? `<button data-less="${si}">접기</button>` : '');
+  return `<section class="sec" id="sec-${s.tab.id}">
+    <header><h2>${title} TOP 10</h2><p>${esc(AGE_LINES[s.tab.id] || s.tab.desc)}</p><a href="#${s.tab.id}">탭으로 가기 ›</a></header>
+    ${vis.length ? `<div class="grid sm${sh ? ' shorts' : ''}">${vis.map((v, i) => card(v, i, 's' + si, { rank: i < 10 ? i + 1 : 0, sh })).join('')}</div>` : '<p class="count">영상이 없어요.</p>'}
+    ${btns ? `<div class="more">${btns}</div>` : ''}
+  </section>`;
+}
 function drawHome() {
   const q = $('q').value.trim().toLowerCase();
   $('grid').className = '';
@@ -250,17 +284,15 @@ function drawHome() {
     $('grid').innerHTML = '<div class="empty"><b>아직 영상 목록이 없어요</b>잠시 후 다시 들어와 주세요.</div>';
     return;
   }
-  $('grid').innerHTML = sections.map((s, si) => {
-    const all = s.videos.filter(match(q));
-    lists['s' + si] = all;
-    const vis = all.slice(0, s.n);
-    const [age, ...rest] = s.tab.label.split(' ');
-    return `<section class="sec" data-s="${si}">
-      <header><h2><em>${esc(age)}</em> ${esc(rest.join(' '))} TOP 10</h2><p>${esc(AGE_LINES[s.tab.id] || s.tab.desc)}</p><a href="#${s.tab.id}">전체 보기 ›</a></header>
-      ${vis.length ? `<div class="grid sm">${vis.map((v, i) => card(v, i, 's' + si, { rank: i < 10 ? i + 1 : 0 })).join('')}</div>` : '<p class="count">검색 결과가 없어요.</p>'}
-      ${all.length > s.n ? `<div class="more"><button data-more="${si}">더보기 (${Math.min(STEP, all.length - s.n)}개 더)</button></div>` : ''}
-    </section>`;
-  }).join('');
+  const extra = sections.map((s, i) => [s, i]).filter(([s]) => s.extra);
+  const base = sections.map((s, i) => [s, i]).filter(([s]) => !s.extra);
+  const names = extra.map(([s]) => s.tab.label).join(' · ');
+  $('grid').innerHTML = base.map(([s, i]) => secHTML(s, i, q)).join('') +
+    (extra.length ? `<div class="all${homeOpen ? ' open' : ''}" id="all"><button data-all aria-expanded="${homeOpen}">
+      <span>${homeOpen ? '다른 탭 리스트 닫기' : '다른 탭 리스트 펼쳐보기'}<br><small>${esc(names)}</small></span><b aria-hidden="true">▾</b></button></div>` +
+      (homeOpen ? `<div class="chips" role="navigation" aria-label="탭 바로가기">${extra.map(([s]) => `<a href="#sec-${s.tab.id}" data-jump>${esc(s.tab.label)}</a>`).join('')}</div>` +
+        extra.map(([s, i]) => secHTML(s, i, q)).join('') +
+        `<div class="all end"><button data-all><span>리스트 닫기</span><b aria-hidden="true">▴</b></button></div>` : '') : '');
 }
 
 function drawTab() {
@@ -295,6 +327,11 @@ function play(list, i) {
 $('grid').addEventListener('click', e => {
   const m = e.target.closest('[data-more]');
   if (m) { sections[+m.dataset.more].n += STEP; drawHome(); return; }
+  const l = e.target.closest('[data-less]');
+  if (l) { const sec = sections[+l.dataset.less]; sec.n = STEP; drawHome(); document.getElementById('sec-' + sec.tab.id)?.scrollIntoView({ block: 'start' }); return; }
+  if (e.target.closest('[data-all]')) { const was = homeOpen; homeOpen = !homeOpen; drawHome(); if (was) $('all')?.scrollIntoView({ block: 'center' }); return; }
+  const j = e.target.closest('[data-jump]');
+  if (j) { e.preventDefault(); document.getElementById(j.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const c = e.target.closest('.card[data-i]');
   if (c) play(lists[c.dataset.l], +c.dataset.i);
 });
