@@ -1,0 +1,165 @@
+// 핫튜브 영상 수집 스크립트
+// 사용법: YOUTUBE_API_KEY=키 node scripts/fetch.mjs
+// config/tabs.json 기준으로 탭별 영상을 모아 data/<탭>.json 으로 저장합니다.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const KEY = process.env.YOUTUBE_API_KEY;
+if (!KEY) { console.error('YOUTUBE_API_KEY 환경변수가 없습니다.'); process.exit(1); }
+
+const API = 'https://www.googleapis.com/youtube/v3/';
+let units = 0;
+const cost = { search: 100 };
+
+async function yt(path, params) {
+  const url = new URL(API + path);
+  for (const [k, v] of Object.entries({ ...params, key: KEY })) if (v != null) url.searchParams.set(k, v);
+  units += cost[path] || 1;
+  const res = await fetch(url);
+  const body = await res.json();
+  if (!res.ok) throw new Error(`${path} ${res.status}: ${body?.error?.message || ''}`);
+  return body;
+}
+
+const config = JSON.parse(await readFile(join(root, 'config/tabs.json'), 'utf8'));
+const cachePath = join(root, 'data/channels.json');
+let channelCache = {};
+try { channelCache = JSON.parse(await readFile(cachePath, 'utf8')); } catch {}
+
+const daysAgo = d => new Date(Date.now() - d * 864e5);
+const kw = name => name ? new RegExp(config.keywords[name] || name, 'i') : null;
+
+// 채널 핸들 → 업로드 재생목록 ID (한 번 찾으면 data/channels.json 에 저장)
+async function resolveChannel(ch) {
+  const id = ch.handle || ch.name;
+  if (channelCache[id]) return channelCache[id];
+  let item;
+  if (ch.handle) {
+    const r = await yt('channels', { part: 'snippet,contentDetails', forHandle: ch.handle });
+    item = r.items?.[0];
+  }
+  if (!item) {
+    const s = await yt('search', { part: 'snippet', type: 'channel', q: ch.name, maxResults: 1 });
+    const cid = s.items?.[0]?.snippet?.channelId;
+    if (cid) item = (await yt('channels', { part: 'snippet,contentDetails', id: cid })).items?.[0];
+  }
+  if (!item) { console.warn(`  ! 채널을 찾지 못함: ${ch.name}`); return null; }
+  const info = { id: item.id, title: item.snippet.title, uploads: item.contentDetails.relatedPlaylists.uploads };
+  channelCache[id] = info;
+  return info;
+}
+
+// 영상 상세(조회수, 길이 등) 50개씩 가져오기
+const detailCache = new Map();
+async function details(ids) {
+  const need = [...new Set(ids)].filter(id => !detailCache.has(id));
+  for (let i = 0; i < need.length; i += 50) {
+    const r = await yt('videos', { part: 'snippet,statistics,contentDetails', id: need.slice(i, i + 50).join(','), maxResults: 50 });
+    for (const v of r.items || []) detailCache.set(v.id, slim(v));
+  }
+  return ids.map(id => detailCache.get(id)).filter(Boolean);
+}
+
+function slim(v) {
+  const t = v.snippet.thumbnails || {};
+  return {
+    id: v.id,
+    title: v.snippet.title,
+    channel: v.snippet.channelTitle,
+    channelId: v.snippet.channelId,
+    published: v.snippet.publishedAt,
+    thumb: (t.medium || t.high || t.default || {}).url || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+    views: Number(v.statistics?.viewCount || 0),
+    likes: Number(v.statistics?.likeCount || 0),
+    duration: v.contentDetails?.duration || '',
+    live: v.snippet.liveBroadcastContent !== 'none' ? v.snippet.liveBroadcastContent : undefined
+  };
+}
+
+const chartCache = new Map();
+async function chart(src) {
+  const k = `${src.region}:${src.category || ''}`;
+  if (!chartCache.has(k)) {
+    const r = await yt('videos', {
+      part: 'snippet,statistics,contentDetails', chart: 'mostPopular',
+      regionCode: src.region, videoCategoryId: src.category, maxResults: 50
+    });
+    chartCache.set(k, (r.items || []).map(slim));
+  }
+  return chartCache.get(k).slice(0, src.max || 25).map((v, i) => ({ ...v, rank: i + 1, region: src.region }));
+}
+
+async function search(src) {
+  const r = await yt('search', {
+    part: 'id', type: 'video', q: src.q, regionCode: src.region || 'KR', relevanceLanguage: src.lang || 'ko',
+    order: src.order || 'viewCount', publishedAfter: daysAgo(src.days || 7).toISOString(),
+    maxResults: Math.min(src.max || 20, 50), safeSearch: 'moderate'
+  });
+  return details((r.items || []).map(i => i.id.videoId));
+}
+
+const uploadsCache = new Map();
+async function channels(src) {
+  const list = config.channelGroups[src.group] || [];
+  const inc = kw(src.include), exc = kw(src.exclude);
+  const since = daysAgo(src.days || 7);
+  const per = src.perChannel || src.max || 5;
+  const out = [];
+  for (const ch of list) {
+    try {
+      const info = await resolveChannel(ch);
+      if (!info) continue;
+      if (!uploadsCache.has(info.uploads)) {
+        const r = await yt('playlistItems', { part: 'contentDetails', playlistId: info.uploads, maxResults: 50 });
+        uploadsCache.set(info.uploads, (r.items || []).map(i => i.contentDetails.videoId));
+      }
+      const vids = await details(uploadsCache.get(info.uploads));
+      const picked = vids
+        .filter(v => new Date(v.published) >= since)
+        .filter(v => !inc || inc.test(v.title))
+        .filter(v => !exc || !exc.test(v.title))
+        .sort((a, b) => b.views - a.views)
+        .slice(0, per)
+        .map(v => ({ ...v, source: info.title }));
+      out.push(picked);
+    } catch (e) { console.warn(`  ! ${ch.name}: ${e.message}`); }
+  }
+  // 채널별로 번갈아 섞어서 한 언론사에 쏠리지 않게
+  const mixed = [];
+  for (let i = 0; out.some(l => l[i]); i++) for (const l of out) if (l[i]) mixed.push(l[i]);
+  return mixed;
+}
+
+const results = {};
+async function buildTab(tab) {
+  if (results[tab.id]) return results[tab.id];
+  let all = [];
+  for (const src of tab.sources) {
+    try {
+      if (src.type === 'chart') all.push(...await chart(src));
+      else if (src.type === 'search') all.push(...await search(src));
+      else if (src.type === 'channels') all.push(...await channels(src));
+      else if (src.type === 'tabs') for (const id of src.ids) all.push(...await buildTab(config.tabs.find(t => t.id === id)));
+    } catch (e) { console.warn(`  ! [${tab.id}] ${src.type} 실패: ${e.message}`); }
+  }
+  const seen = new Set();
+  all = all.filter(v => !seen.has(v.id) && seen.add(v.id));
+  if (tab.sort === 'views') all.sort((a, b) => b.views - a.views);
+  results[tab.id] = all.slice(0, tab.limit || 50);
+  return results[tab.id];
+}
+
+await mkdir(join(root, 'data'), { recursive: true });
+const updated = new Date().toISOString();
+const summary = [];
+for (const tab of config.tabs) {
+  const videos = await buildTab(tab);
+  await writeFile(join(root, `data/${tab.id}.json`), JSON.stringify({ id: tab.id, updated, videos }));
+  summary.push({ id: tab.id, count: videos.length });
+  console.log(`✓ ${tab.label}: ${videos.length}개`);
+}
+await writeFile(cachePath, JSON.stringify(channelCache, null, 1));
+await writeFile(join(root, 'data/meta.json'), JSON.stringify({ updated, tabs: summary, quotaUnits: units }, null, 1));
+console.log(`완료. 이번 실행에 쓴 API 할당량: 약 ${units} / 하루 10,000`);

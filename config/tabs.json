@@ -1,0 +1,163 @@
+{
+  "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치",
+  "channelGroups": {
+    "news": [
+      { "name": "KBS News", "handle": "@KBSnews" },
+      { "name": "MBCNEWS", "handle": "@MBCNEWS11" },
+      { "name": "SBS 뉴스", "handle": "@sbsnews8" },
+      { "name": "JTBC News", "handle": "@jtbc_news" },
+      { "name": "YTN", "handle": "@ytnnews24" },
+      { "name": "연합뉴스TV", "handle": "@yonhapnewstv23" },
+      { "name": "채널A 뉴스", "handle": "@channelA-news" },
+      { "name": "TV CHOSUN 뉴스", "handle": "@tvchosunnews" },
+      { "name": "MBN News", "handle": "@MBN_NEWS" }
+    ],
+    "kpop": [
+      { "name": "HYBE LABELS", "handle": "@HYBELABELS" },
+      { "name": "SMTOWN", "handle": "@SMTOWN" },
+      { "name": "JYP Entertainment", "handle": "@jypentertainment" },
+      { "name": "1theK (원더케이)", "handle": "@1theK" },
+      { "name": "Mnet K-POP", "handle": "@MnetKpop" },
+      { "name": "Stone Music Entertainment", "handle": "@stonemusicent" }
+    ],
+    "worldNews": [
+      { "name": "BBC News 코리아", "handle": "@BBCNewsKorea" },
+      { "name": "BBC News", "handle": "@BBCNews" },
+      { "name": "CNN", "handle": "@CNN" },
+      { "name": "Reuters", "handle": "@Reuters" },
+      { "name": "Al Jazeera English", "handle": "@aljazeeraenglish" }
+    ]
+  },
+  "keywords": {
+    "politics": "정치|국회|대통령|대통령실|여당|야당|민주당|국민의힘|선거|총선|대선|장관|의원|탄핵|정부|청와대|특검|헌재|법안|개헌",
+    "domestic": "사회|경제|사건|사고|날씨|생활|부동산|물가|금리|교육|의료|병원|노동|출산|경찰|화재|교통|주가|환율|취업",
+    "world": "국제|미국|중국|일본|러시아|우크라이나|중동|이스라엘|가자|이란|유럽|북한|트럼프|백악관|유엔|NATO|나토|세계"
+  },
+  "tabs": [
+    {
+      "id": "home", "group": "main", "label": "MZ 총집합", "short": "홈",
+      "desc": "10대부터 30대까지 지금 제일 많이 보는 영상",
+      "sources": [ { "type": "tabs", "ids": ["hype1020", "after2030", "hot"] } ],
+      "sort": "views", "limit": 60
+    },
+    {
+      "id": "hype1020", "group": "age", "label": "1020 찐 hype",
+      "desc": "밈, 챌린지, 게임, 요즘 뜨는 크리에이터",
+      "sources": [
+        { "type": "chart", "region": "KR", "category": 20, "max": 15 },
+        { "type": "chart", "region": "KR", "category": 23, "max": 15 },
+        { "type": "search", "q": "챌린지", "days": 7, "max": 15 },
+        { "type": "search", "q": "밈 레전드", "days": 14, "max": 15 }
+      ],
+      "sort": "views", "limit": 50
+    },
+    {
+      "id": "after2030", "group": "age", "label": "2030 퇴근길 국룰",
+      "desc": "예능 클립, 토크, 브이로그, 음원",
+      "sources": [
+        { "type": "chart", "region": "KR", "category": 24, "max": 20 },
+        { "type": "chart", "region": "KR", "category": 10, "max": 10 },
+        { "type": "search", "q": "예능 레전드 클립", "days": 7, "max": 15 },
+        { "type": "search", "q": "브이로그", "days": 7, "max": 10 }
+      ],
+      "sort": "views", "limit": 50
+    },
+    {
+      "id": "age4050", "group": "age", "label": "4050 공감 100%",
+      "desc": "시사 토론, 드라마·예능 다시보기, 경제 이야기",
+      "sources": [
+        { "type": "chart", "region": "KR", "category": 25, "max": 15 },
+        { "type": "search", "q": "시사 토론", "days": 7, "max": 15 },
+        { "type": "search", "q": "드라마 명장면 몰아보기", "days": 14, "max": 15 },
+        { "type": "search", "q": "경제 해설", "days": 7, "max": 15 }
+      ],
+      "sort": "views", "limit": 50
+    },
+    {
+      "id": "age60", "group": "age", "label": "60+ 효도 플레이리스트",
+      "desc": "트로트, 건강 정보, 다큐·여행",
+      "sources": [
+        { "type": "search", "q": "트로트 무대", "days": 14, "max": 20 },
+        { "type": "search", "q": "건강 상식", "days": 14, "max": 15 },
+        { "type": "search", "q": "세계 여행 다큐", "days": 30, "max": 15 }
+      ],
+      "sort": "views", "limit": 50
+    },
+    {
+      "id": "meme", "group": "topic", "label": "밈 맛집",
+      "desc": "요즘 단톡방에서 도는 그 밈",
+      "sources": [
+        { "type": "search", "q": "밈", "days": 7, "max": 25 },
+        { "type": "search", "q": "킹받는 영상", "days": 14, "max": 15 }
+      ],
+      "sort": "views", "limit": 40
+    },
+    {
+      "id": "hot", "group": "topic", "label": "지금 난리난 영상",
+      "desc": "한국 유튜브 인기 급상승",
+      "sources": [ { "type": "chart", "region": "KR", "max": 50 } ],
+      "sort": "rank", "limit": 50
+    },
+    {
+      "id": "ent", "group": "topic", "label": "연예",
+      "desc": "연예 소식과 예능 화제 영상",
+      "sources": [
+        { "type": "chart", "region": "KR", "category": 24, "max": 25 },
+        { "type": "search", "q": "연예 뉴스", "days": 3, "max": 20 }
+      ],
+      "sort": "views", "limit": 40
+    },
+    {
+      "id": "kpop", "group": "topic", "label": "K-팝·음원",
+      "desc": "뮤직비디오, 음원, 공식 채널 신곡",
+      "sources": [
+        { "type": "chart", "region": "KR", "category": 10, "max": 25 },
+        { "type": "channels", "group": "kpop", "max": 6, "days": 14 }
+      ],
+      "sort": "views", "limit": 50
+    },
+    {
+      "id": "fancam", "group": "topic", "label": "직캠 모음",
+      "desc": "음악방송·공연 직캠",
+      "sources": [
+        { "type": "search", "q": "직캠", "days": 7, "max": 25 },
+        { "type": "search", "q": "fancam 4K", "days": 7, "max": 15 }
+      ],
+      "sort": "views", "limit": 40
+    },
+    {
+      "id": "politics", "group": "topic", "label": "정치·시사",
+      "desc": "여러 언론사 뉴스를 같은 비율로 섞어서 보여줘요",
+      "sources": [ { "type": "channels", "group": "news", "max": 30, "days": 3, "include": "politics", "perChannel": 5 } ],
+      "sort": "balanced", "limit": 45
+    },
+    {
+      "id": "domestic", "group": "topic", "label": "국내 뉴스·이슈",
+      "desc": "사회, 경제, 생활 소식",
+      "sources": [ { "type": "channels", "group": "news", "max": 30, "days": 3, "include": "domestic", "exclude": "politics", "perChannel": 5 } ],
+      "sort": "balanced", "limit": 45
+    },
+    {
+      "id": "world", "group": "topic", "label": "세계·세계사",
+      "desc": "국제 뉴스와 역사 이야기",
+      "sources": [
+        { "type": "channels", "group": "worldNews", "max": 10, "days": 3, "perChannel": 4 },
+        { "type": "channels", "group": "news", "max": 30, "days": 3, "include": "world", "perChannel": 3 },
+        { "type": "search", "q": "세계사", "days": 30, "max": 15 }
+      ],
+      "sort": "balanced", "limit": 45
+    },
+    {
+      "id": "global", "group": "topic", "label": "해외 영상",
+      "desc": "다른 나라에서 지금 뜨는 영상",
+      "sources": [
+        { "type": "chart", "region": "US", "max": 20 },
+        { "type": "chart", "region": "JP", "max": 20 },
+        { "type": "chart", "region": "GB", "max": 20 },
+        { "type": "chart", "region": "IN", "max": 15 },
+        { "type": "chart", "region": "BR", "max": 15 }
+      ],
+      "sort": "rank", "limit": 90
+    }
+  ]
+}
