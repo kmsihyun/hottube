@@ -2,7 +2,7 @@
   "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치",
   "channelGroups": {
     "news": [
-      { "name": "KBS News", "handle": "@KBSnews" },
+      { "name": "KBS News" },
       { "name": "MBCNEWS", "handle": "@MBCNEWS11" },
       { "name": "SBS 뉴스", "handle": "@sbsnews8" },
       { "name": "JTBC News", "handle": "@jtbc_news" },
@@ -10,7 +10,7 @@
       { "name": "연합뉴스TV", "handle": "@yonhapnewstv23" },
       { "name": "채널A 뉴스", "handle": "@channelA-news" },
       { "name": "TV CHOSUN 뉴스", "handle": "@tvchosunnews" },
-      { "name": "MBN News", "handle": "@MBN_NEWS" }
+      { "name": "MBN News" }
     ],
     "kpop": [
       { "name": "HYBE LABELS", "handle": "@HYBELABELS" },
