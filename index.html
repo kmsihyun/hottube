@@ -103,7 +103,7 @@ dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
 .pv{position:relative;background:#000;border-radius:16px 16px 0 0;overflow:hidden}
 .player{aspect-ratio:16/9;background:#000;position:relative}
 .player iframe,.player>div{width:100%;height:100%;border:0;display:block}
-.shield{position:absolute;left:0;top:0;right:0;bottom:22%;cursor:pointer;z-index:2}
+.shield{position:absolute;inset:0;cursor:pointer;z-index:2;clip-path:polygon(0 0,100% 0,100% 55%,55% 55%,55% 100%,0 100%)}
 .ctl{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#111;color:#fff}
 .ctl button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center}
 .ctl button:hover{background:rgba(255,255,255,.2)}
@@ -119,7 +119,7 @@ dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
 .ctl .vol{width:70px;flex:none}
 .pv:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
 .pv:fullscreen .player{flex:1;aspect-ratio:auto}
-@media(max-width:600px){.ctl{gap:6px;padding:8px}.ctl .vol,.ctl .tm{display:none}.xbtn{top:-14px;right:-6px}}
+@media(max-width:600px){.ctl{gap:6px;padding:8px}.ctl .vol,.ctl .tm,#mute{display:none}.ctl button{width:34px;height:34px}.xbtn{top:-14px;right:-6px}}
 .info{padding:14px 18px 18px}
 .info h2{margin:0 0 6px;font-size:18px;line-height:1.35}
 .info p{margin:0 0 12px;color:var(--sub);font-size:14px}
@@ -193,6 +193,8 @@ footer div{max-width:1400px;margin:0 auto;padding:20px}
     <div class="ctl">
       <button id="prev" aria-label="이전 영상"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
       <button class="pp" id="pp" aria-label="재생/일시정지"><svg viewBox="0 0 24 24" id="ppi"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="back10" aria-label="10초 뒤로" title="10초 뒤로"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16" font-size="6.5" text-anchor="middle" font-family="sans-serif" font-weight="700">10</text></svg></button>
+      <button id="fwd10" aria-label="10초 앞으로" title="10초 앞으로"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16" font-size="6.5" text-anchor="middle" font-family="sans-serif" font-weight="700">10</text></svg></button>
       <button id="next" aria-label="다음 영상"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
       <span class="tm" id="tm">0:00 / 0:00</span>
       <input type="range" class="seek" id="seek" min="0" max="1000" value="0" aria-label="재생 위치">
@@ -393,6 +395,15 @@ function closePlayer() {
 }
 const toggle = () => { if (!yt?.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); setTimeout(sync, 50); };
 $('pp').onclick = toggle;
+const jump = n => { if (yt?.getCurrentTime) { yt.seekTo(Math.max(0, yt.getCurrentTime() + n), true); setTimeout(sync, 50); } };
+$('back10').onclick = () => jump(-10);
+$('fwd10').onclick = () => jump(10);
+document.addEventListener('keydown', e => {
+  if (!$('dlg').open || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); jump(10); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); jump(-10); }
+  else if (e.key === ' ') { e.preventDefault(); toggle(); }
+});
 $('shield').onclick = toggle;
 $('mute').onclick = () => { if (!yt) return; yt.isMuted() ? yt.unMute() : yt.mute(); setTimeout(sync, 50); };
 $('vol').addEventListener('input', e => { const n = +e.target.value; e.target.style.setProperty('--p', n + '%'); if (yt?.setVolume) { yt.setVolume(n); n ? yt.unMute() : yt.mute(); } });
