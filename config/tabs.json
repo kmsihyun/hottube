@@ -1,5 +1,5 @@
 {
-  "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치. 해외 탭(korea:false)을 뺀 모든 탭은 한국 영상만, 쇼츠는 shorts:true 탭에서만 보여줘요. pool은 다른 탭에서 걸러낸 쇼츠 모음.",
+  "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치. 해외 탭(korea:false)을 뺀 모든 탭은 한국 영상만, 쇼츠는 shorts:true 탭에서만 보여줘요. pool은 다른 탭에서 걸러낸 쇼츠 모음. 음악 플레이리스트 영상은 playlist:true 탭에서만 보여줘요.",
   "channelGroups": {
     "news": [
       {
@@ -112,7 +112,8 @@
         "domestic",
         "world",
         "global",
-        "shorts"
+        "shorts",
+        "playlist"
       ]
     },
     {
@@ -427,6 +428,30 @@
       ],
       "sort": "views",
       "limit": 60
+    },
+    {
+      "id": "playlist",
+      "group": "topic",
+      "label": "음악 플레이리스트",
+      "desc": "틀어두기 좋은 노래 모음과 플레이리스트",
+      "playlist": true,
+      "sources": [
+        {
+          "type": "pool"
+        },
+        {
+          "type": "search",
+          "q": "플레이리스트",
+          "days": 14
+        },
+        {
+          "type": "search",
+          "q": "노래 모음 playlist",
+          "days": 30
+        }
+      ],
+      "sort": "views",
+      "limit": 50
     }
   ]
 }

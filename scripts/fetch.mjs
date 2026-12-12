@@ -74,6 +74,7 @@ function slim(v) {
     views: Number(v.statistics?.viewCount || 0),
     likes: Number(v.statistics?.likeCount || 0),
     duration: v.contentDetails?.duration || '',
+    cat: v.snippet.categoryId,
     lang: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || undefined,
     live: v.snippet.liveBroadcastContent !== 'none' ? v.snippet.liveBroadcastContent : undefined
   };
@@ -168,8 +169,14 @@ async function markShorts(list) {
   for (let i = 0; i < list.length; i += 16) await Promise.all(list.slice(i, i + 16).map(async v => { v.short = await isShort(v); }));
 }
 
+// ── 음악 플레이리스트 판별 ──────────────────────
+// 제목에 플레이리스트·노래 모음 같은 말이 있거나, 음악 카테고리인데 20분 넘게 이어지는 영상이에요.
+const PLAYLIST_RE = /playlist|플레이리스트|(^|[\s\[(【|'"])플리($|[\s\])】|'",.!])|노래\s?모음|명곡\s?모음|연속\s?(재생|듣기)|광고\s?없는|카페\s?음악|매장\s?음악|공부할\s?때|\d+\s?(시간|hours?)[^|]{0,20}(음악|노래|music|songs?|bgm)|(음악|노래|music|songs?|bgm)[^|]{0,20}\d+\s?(시간|hours?)|\bbgm\s?모음|lofi|lo-fi|work\s?music|study\s?music/i;
+const isPlaylist = v => PLAYLIST_RE.test(v.title) || (v.cat === '10' && secs(v.duration) >= 1200);
+
 const results = {};
 const shortsPool = new Map();
+const playlistPool = new Map();
 async function buildTab(tab) {
   if (results[tab.id]) return results[tab.id];
   let all = [];
@@ -178,7 +185,7 @@ async function buildTab(tab) {
       if (src.type === 'chart') all.push(...await chart(src));
       else if (src.type === 'search') all.push(...await search(src));
       else if (src.type === 'channels') all.push(...await channels(src));
-      else if (src.type === 'pool') all.push(...shortsPool.values());
+      else if (src.type === 'pool') all.push(...(tab.playlist ? playlistPool : shortsPool).values());
     } catch (e) { console.warn(`  ! [${tab.id}] ${src.type} 실패: ${e.message}`); }
   }
   const seen = new Set();
@@ -186,15 +193,19 @@ async function buildTab(tab) {
   await loadCountries(all.map(v => v.channelId));
   await markShorts(all);
   const korea = tab.korea !== false;
-  for (const v of all) if (v.short && isKorean(v)) shortsPool.set(v.id, v);
-  all = all.filter(v => (tab.shorts ? v.short : !v.short) && (!korea || isKorean(v)));
+  for (const v of all) {
+    v.playlist = !v.short && isPlaylist(v);
+    if (v.short && isKorean(v)) shortsPool.set(v.id, v);
+    if (v.playlist) playlistPool.set(v.id, v);
+  }
+  all = all.filter(v => (tab.shorts ? v.short : !v.short) && (tab.playlist ? v.playlist : !v.playlist) && (tab.playlist || !korea || isKorean(v)));
   if (tab.sort === 'views') all.sort((a, b) => b.views - a.views);
   all = all.slice(0, tab.limit || 50);
   if (tab.sort === 'rank') {
     const n = {};
     for (const v of all) v.rank = n[v.region] = (n[v.region] || 0) + 1;
   }
-  for (const v of all) { delete v.short; delete v.lang; delete v.source; }
+  for (const v of all) { delete v.short; delete v.playlist; delete v.lang; delete v.source; delete v.cat; }
   results[tab.id] = all;
   return all;
 }
