@@ -235,6 +235,26 @@ for (const tab of config.tabs) {
   summary.push({ id: tab.id, count: videos.length });
   console.log(`✓ ${tab.label}: ${videos.length}개`);
 }
+// ── 댓글: 탭별 TOP 10 영상만, 영상당 인기 댓글 20개 (영상 1개당 1 단위, 하루 지난 것만 새로 받기) ──
+const commentsPath = join(root, 'data/comments.json');
+let comments = {};
+try { comments = JSON.parse(await readFile(commentsPath, 'utf8')); } catch {}
+const wanted = new Set();
+for (const tab of config.tabs) for (const v of (results[tab.id] || []).slice(0, 10)) wanted.add(v.id);
+const fresh = {};
+for (const id of wanted) {
+  const old = comments[id];
+  if (old && Date.now() - new Date(old.at) < 864e5) { fresh[id] = old; continue; }
+  try {
+    const r = await yt('commentThreads', { part: 'snippet', videoId: id, order: 'relevance', maxResults: 20, textFormat: 'plainText' });
+    fresh[id] = { at: new Date().toISOString(), list: (r.items || []).map(c => {
+      const t = c.snippet.topLevelComment.snippet;
+      return { a: t.authorDisplayName, t: (t.textOriginal || '').slice(0, 500), l: t.likeCount || 0, d: t.publishedAt, r: c.snippet.totalReplyCount || 0 };
+    }) };
+  } catch (e) { if (old) fresh[id] = old; else fresh[id] = { at: new Date().toISOString(), list: [], off: /disabled/i.test(e.message) }; }
+}
+await writeFile(commentsPath, JSON.stringify(fresh));
+console.log(`댓글: 영상 ${Object.keys(fresh).length}개`);
 await writeFile(cachePath, JSON.stringify(channelCache, null, 1));
 await writeFile(join(root, 'data/meta.json'), JSON.stringify({ updated, tabs: summary, quotaUnits: units }, null, 1));
 console.log(`완료. 이번 실행에 쓴 API 할당량: 약 ${units} / 하루 10,000`);
