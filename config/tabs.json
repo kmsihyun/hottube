@@ -101,8 +101,18 @@
       "sections": [
         "hype1020",
         "after2030",
-        "age4050",
-        "age60"
+        "age4050"
+      ],
+      "moreSections": [
+        "hot",
+        "ent",
+        "kpop",
+        "fancam",
+        "politics",
+        "domestic",
+        "world",
+        "global",
+        "shorts"
       ]
     },
     {
@@ -208,56 +218,6 @@
       "limit": 50
     },
     {
-      "id": "age60",
-      "group": "age",
-      "label": "60+ 효도 플레이리스트",
-      "desc": "트로트, 건강 정보, 다큐·여행",
-      "sources": [
-        {
-          "type": "search",
-          "q": "트로트 무대",
-          "days": 14,
-          "max": 20
-        },
-        {
-          "type": "search",
-          "q": "건강 상식",
-          "days": 14,
-          "max": 15
-        },
-        {
-          "type": "search",
-          "q": "세계 여행 다큐",
-          "days": 30,
-          "max": 15
-        }
-      ],
-      "sort": "views",
-      "limit": 50
-    },
-    {
-      "id": "meme",
-      "group": "topic",
-      "label": "밈 맛집",
-      "desc": "요즘 단톡방에서 도는 그 밈",
-      "sources": [
-        {
-          "type": "search",
-          "q": "밈",
-          "days": 7,
-          "max": 25
-        },
-        {
-          "type": "search",
-          "q": "킹받는 영상",
-          "days": 14,
-          "max": 15
-        }
-      ],
-      "sort": "views",
-      "limit": 40
-    },
-    {
       "id": "hot",
       "group": "topic",
       "label": "지금 난리난 영상",
@@ -341,7 +301,7 @@
     {
       "id": "politics",
       "group": "topic",
-      "label": "정치·시사",
+      "label": "정치",
       "desc": "여러 언론사 뉴스를 같은 비율로 섞어서 보여줘요",
       "sources": [
         {
@@ -359,7 +319,7 @@
     {
       "id": "domestic",
       "group": "topic",
-      "label": "국내 뉴스·이슈",
+      "label": "국내뉴스",
       "desc": "사회, 경제, 생활 소식",
       "sources": [
         {
@@ -378,7 +338,7 @@
     {
       "id": "world",
       "group": "topic",
-      "label": "세계·세계사",
+      "label": "세계",
       "desc": "국제 뉴스와 역사 이야기",
       "sources": [
         {
