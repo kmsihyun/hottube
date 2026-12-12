@@ -1,21 +1,17 @@
 {
- "updated": "2026-12-12T13:47:08.127Z",
+ "updated": "2026-12-12T14:07:49.833Z",
  "tabs": [
   {
-   "id": "home",
-   "count": 60
-  },
-  {
    "id": "hype1020",
-   "count": 50
+   "count": 22
   },
   {
    "id": "after2030",
-   "count": 50
+   "count": 40
   },
   {
    "id": "age4050",
-   "count": 50
+   "count": 41
   },
   {
    "id": "age60",
@@ -23,31 +19,31 @@
   },
   {
    "id": "meme",
-   "count": 40
+   "count": 10
   },
   {
    "id": "hot",
-   "count": 50
+   "count": 39
   },
   {
    "id": "ent",
-   "count": 40
+   "count": 16
   },
   {
    "id": "kpop",
-   "count": 50
+   "count": 23
   },
   {
    "id": "fancam",
-   "count": 38
+   "count": 31
   },
   {
    "id": "politics",
-   "count": 45
+   "count": 43
   },
   {
    "id": "domestic",
-   "count": 36
+   "count": 34
   },
   {
    "id": "world",
@@ -56,7 +52,11 @@
   {
    "id": "global",
    "count": 79
+  },
+  {
+   "id": "shorts",
+   "count": 60
   }
  ],
- "quotaUnits": 1869
+ "quotaUnits": 1891
 }
