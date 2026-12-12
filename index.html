@@ -32,15 +32,19 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .find svg{width:20px;height:20px}
 .upd{font-size:12px;color:var(--sub);flex:none}
 
-nav{max-width:1400px;margin:0 auto;padding:4px 20px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav{max-width:1400px;margin:0 auto;padding:4px 20px 12px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav i{flex:none;align-self:center;font-style:normal;font-size:12px;font-weight:700;color:var(--sub);padding:0 4px 0 8px}
-nav i:first-of-type{padding-left:0}
-nav a{flex:none;height:36px;display:flex;align-items:center;padding:0 14px;border-radius:8px;background:var(--chip);text-decoration:none;font-weight:500;white-space:nowrap}
+.navw{position:relative;max-width:1400px;margin:0 auto}
+nav{cursor:grab;user-select:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+nav.drag{cursor:grabbing;scroll-behavior:auto}
+nav.drag a{pointer-events:none}
+.arr{position:absolute;top:0;bottom:8px;width:56px;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);z-index:2}
+.arr[hidden]{display:none}
+.arr.l{left:0;text-align:left;padding-left:14px;background:linear-gradient(90deg,var(--bg) 55%,transparent)}
+.arr.r{right:0;text-align:right;padding-right:14px;background:linear-gradient(270deg,var(--bg) 55%,transparent)}
+nav a{flex:none;height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--chip);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s}
 nav a:hover{background:var(--chip2)}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
-nav a.hot{color:var(--red);font-weight:700}
-nav a.hot[aria-current]{background:var(--red);color:#fff}
 
 .hero{background:var(--red);color:#fff;overflow:hidden;position:relative}
 .hero div{max-width:1400px;margin:0 auto;padding:30px 20px 28px;position:relative}
@@ -96,6 +100,26 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .acts .yt{background:var(--red);color:#fff}
 .acts .x{margin-left:auto}
 
+.sec{margin:8px 0 44px}
+.sec header{position:static;border:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:none}
+.sec h2{margin:0;font:400 26px/1.15 "Black Han Sans",sans-serif}
+.sec h2 em{font-style:normal;color:var(--red)}
+.sec header p{margin:0;color:var(--sub);font-size:14px}
+.sec header a{margin-left:auto;font-size:14px;font-weight:700;color:var(--sub);text-decoration:none}
+.sec header a:hover{color:var(--ink)}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:20px 12px}
+.grid.sm .meta h3{font-size:14px}
+.grid.sm .meta p{font-size:12.5px}
+.grid.sm .av{width:30px;height:30px;font-size:13px}
+.grid.sm .rank{font-size:15px;padding:4px 7px}
+.bar[hidden]{display:none}
+.more{display:flex;justify-content:center;margin-top:18px}
+.more button{height:40px;padding:0 28px;border-radius:20px;border:1px solid var(--chip2);background:var(--bg);font-weight:700;cursor:pointer;font-size:14px}
+.more button:hover{background:var(--chip)}
+.th.sh{aspect-ratio:9/16}
+.grid.shorts{grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr))}
+dialog.vert{width:min(420px,96vw)}
+dialog.vert .player{aspect-ratio:9/16;max-height:78vh;margin:auto}
 footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px}
 footer div{max-width:1400px;margin:0 auto;padding:20px}
 
@@ -113,16 +137,16 @@ footer div{max-width:1400px;margin:0 auto;padding:20px}
     <label class="find"><input id="q" type="search" placeholder="이 탭에서 검색" autocomplete="off"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span></label>
     <span class="upd" id="upd"></span>
   </div>
-  <nav id="nav" aria-label="탭"></nav>
+  <div class="navw"><button class="arr l" id="al" aria-label="왼쪽 탭 보기" hidden>‹</button><nav id="nav" aria-label="탭"></nav><button class="arr r" id="ar" aria-label="오른쪽 탭 보기" hidden>›</button></div>
 </header>
 <section id="head"></section>
 <main>
-  <div class="bar"><div class="regions" id="regions"></div><span class="count" id="count"></span>
+  <div class="bar" id="bar"><div class="regions" id="regions"></div><span class="count" id="count"></span>
     <select id="sort" aria-label="정렬"><option value="default">추천순</option><option value="views">조회수순</option><option value="new">최신순</option></select>
   </div>
   <div class="grid" id="grid"></div>
 </main>
-<footer><div>핫튜브는 YouTube API로 공개된 인기 영상을 모아 보여주는 비공식 사이트예요. 영상의 권리는 각 채널에 있어요. 목록은 하루 4번 자동으로 새로 고쳐져요.</div></footer>
+<footer><div>핫튜브는 YouTube API로 공개된 인기 영상을 모아 보여주는 비공식 사이트예요. 영상의 권리는 각 채널에 있어요. 목록은 하루 4번 자동으로 새로 고쳐져요. 해외 탭을 뺀 모든 탭은 한국 영상만, 쇼츠는 쇼츠 탭에서만 보여줘요.</div></footer>
 <dialog id="dlg" aria-label="영상 재생">
   <div class="player" id="player"></div>
   <div class="info"><h2 id="vt"></h2><p id="vm"></p>
@@ -141,9 +165,12 @@ const MEMES = [
 ];
 const AGE_LINES = { hype1020: '요즘 애들 뭐 보는지 궁금하면 여기', after2030: '퇴근길 지하철에서 딱 좋은 길이', age4050: '보다 보면 고개가 끄덕끄덕', age60: '부모님께 링크 하나 보내드리세요' };
 const REGION = { KR: '한국', US: '미국', JP: '일본', GB: '영국', IN: '인도', BR: '브라질' };
+const STEP = 10;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let tabs = [], cur = null, videos = [], shown = [], region = '', idx = -1, memeTimer;
+let sections = [];            // 홈 화면 세대별 섹션: { tab, videos, n }
+const lists = {};             // 재생 목록 (카드 묶음별)
 const cache = {};
 
 const fmtViews = n => n >= 1e8 ? (n / 1e8).toFixed(1).replace(/\.0$/, '') + '억회' : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + '만회' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + '천회' : n + '회';
@@ -152,12 +179,16 @@ const dur = iso => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso ||
 const hue = s => { let h = 0; for (const c of s || '') h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function tabData(id) {
+  try { return (cache[id] || (cache[id] = await getJSON(`data/${id}.json`))).videos || []; }
+  catch { return []; }
+}
 
 function renderNav() {
-  const groups = [['main', ''], ['age', '세대별'], ['topic', '주제별']];
-  $('nav').innerHTML = groups.map(([g, l]) => (l ? `<i>${l}</i>` : '') + tabs.filter(t => t.group === g).map(t =>
-    `<a href="#${t.id}" class="${t.id === 'hot' ? 'hot' : ''}"${cur && cur.id === t.id ? ' aria-current="page"' : ''}>${esc(t.id === 'home' ? '홈' : t.label)}</a>`).join('')).join('');
+  $('nav').innerHTML = tabs.map(t =>
+    `<a href="#${t.id}"${cur && cur.id === t.id ? ' aria-current="page"' : ''}>${esc(t.id === 'home' ? '전체' : t.label)}</a>`).join('');
   $('nav').querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  window.navArrows?.();
 }
 
 function renderHead() {
@@ -166,7 +197,7 @@ function renderHead() {
   if (t.id === 'home' || t.id === 'hype1020' || t.id === 'meme') {
     let i = Math.random() * MEMES.length | 0;
     $('head').className = 'hero';
-    $('head').innerHTML = `<div><p>${esc(t.label)} · ${esc(t.desc)}</p><h1 id="meme">${esc(MEMES[i])}</h1><small>${t.id === 'home' ? '10대부터 30대까지 지금 제일 핫한 영상만 모았어요' : esc(AGE_LINES[t.id] || '')}</small><button id="shuf">멘트 바꾸기</button></div>`;
+    $('head').innerHTML = `<div><p>${esc(t.id === 'home' ? '핫튜브' : t.label)} · ${esc(t.desc)}</p><h1 id="meme">${esc(MEMES[i])}</h1><small>${t.id === 'home' ? '세대별로 지금 제일 핫한 영상만 골라 모았어요' : esc(AGE_LINES[t.id] || '')}</small><button id="shuf">멘트 바꾸기</button></div>`;
     const swap = () => { i = (i + 1) % MEMES.length; const h = $('meme'); h.style.opacity = 0; setTimeout(() => { h.textContent = MEMES[i]; h.style.opacity = 1; }, 250); };
     $('shuf').onclick = swap;
     memeTimer = setInterval(swap, 6000);
@@ -176,65 +207,121 @@ function renderHead() {
   }
 }
 
-function skeleton() { $('grid').innerHTML = Array(8).fill('<div class="card sk"><div class="th"></div><div class="meta"><div style="flex:1"><i></i><i style="width:60%"></i></div></div></div>').join(''); }
+function skeleton() { $('grid').className = 'grid'; $('grid').innerHTML = Array(8).fill('<div class="card sk"><div class="th"></div><div class="meta"><div style="flex:1"><i></i><i style="width:60%"></i></div></div></div>').join(''); }
+
+function card(v, i, list, opt = {}) {
+  const sh = cur.shorts;
+  return `<button class="card" data-l="${list}" data-i="${i}">
+    <div class="th${sh ? ' sh' : ''}"><img loading="lazy" src="${esc(sh ? `https://i.ytimg.com/vi/${v.id}/oar2.jpg` : v.thumb)}" alt=""${sh ? ` onerror="this.onerror=null;this.src='${esc(v.thumb)}'"` : ''}>
+      ${opt.rank ? `<span class="rank">${opt.rank}</span>` : ''}
+      ${v.region && cur.id === 'global' ? `<span class="flag">${esc(REGION[v.region] || v.region)}</span>` : ''}
+      ${v.live ? '<span class="dur live">LIVE</span>' : v.duration && !sh ? `<span class="dur">${dur(v.duration)}</span>` : ''}</div>
+    <div class="meta"><span class="av" style="background:hsl(${hue(v.channel)} 65% 45%)">${esc((v.channel || '?').trim()[0])}</span>
+      <div><h3>${esc(v.title)}</h3><p>${esc(v.channel)}<br>조회수 ${fmtViews(+v.views || 0)} · ${ago(v.published)}</p></div></div></button>`;
+}
 
 async function open(id) {
   cur = tabs.find(t => t.id === id) || tabs[0];
   region = ''; $('q').value = ''; $('sort').value = 'default';
   document.title = (cur.id === 'home' ? '' : cur.label + ' - ') + '핫튜브 HotTube';
   renderNav(); renderHead(); skeleton();
-  try {
-    const d = cache[cur.id] || (cache[cur.id] = await getJSON(`data/${cur.id}.json`));
-    videos = d.videos || [];
-  } catch { videos = []; }
-  const regs = cur.id === 'global' ? [...new Set(videos.map(v => v.region))] : [];
-  $('regions').innerHTML = regs.length ? ['', ...regs].map(r => `<button data-r="${r}" aria-pressed="${r === region}">${r ? REGION[r] || r : '전체'}</button>`).join('') : '';
+  $('bar').hidden = cur.id === 'home';
+  if (cur.id === 'home') {
+    const ids = cur.sections || [];
+    sections = await Promise.all(ids.map(async sid => ({ tab: tabs.find(t => t.id === sid), videos: await tabData(sid), n: STEP })));
+    sections = sections.filter(s => s.tab);
+  } else {
+    videos = await tabData(cur.id);
+    const regs = cur.id === 'global' ? [...new Set(videos.map(v => v.region))] : [];
+    $('regions').innerHTML = regs.length ? ['', ...regs].map(r => `<button data-r="${r}" aria-pressed="${r === region}">${r ? REGION[r] || r : '전체'}</button>`).join('') : '';
+  }
   draw();
   window.scrollTo({ top: 0 });
 }
 
-function draw() {
+function draw() { cur.id === 'home' ? drawHome() : drawTab(); }
+
+const match = q => v => !q || (v.title + ' ' + v.channel).toLowerCase().includes(q);
+
+function drawHome() {
   const q = $('q').value.trim().toLowerCase();
-  shown = videos.filter(v => (!region || v.region === region) && (!q || (v.title + ' ' + v.channel).toLowerCase().includes(q)));
+  $('grid').className = '';
+  if (!sections.some(s => s.videos.length)) {
+    $('grid').innerHTML = '<div class="empty"><b>아직 영상 목록이 없어요</b>잠시 후 다시 들어와 주세요.</div>';
+    return;
+  }
+  $('grid').innerHTML = sections.map((s, si) => {
+    const all = s.videos.filter(match(q));
+    lists['s' + si] = all;
+    const vis = all.slice(0, s.n);
+    const [age, ...rest] = s.tab.label.split(' ');
+    return `<section class="sec" data-s="${si}">
+      <header><h2><em>${esc(age)}</em> ${esc(rest.join(' '))} TOP 10</h2><p>${esc(AGE_LINES[s.tab.id] || s.tab.desc)}</p><a href="#${s.tab.id}">전체 보기 ›</a></header>
+      ${vis.length ? `<div class="grid sm">${vis.map((v, i) => card(v, i, 's' + si, { rank: i < 10 ? i + 1 : 0 })).join('')}</div>` : '<p class="count">검색 결과가 없어요.</p>'}
+      ${all.length > s.n ? `<div class="more"><button data-more="${si}">더보기 (${Math.min(STEP, all.length - s.n)}개 더)</button></div>` : ''}
+    </section>`;
+  }).join('');
+}
+
+function drawTab() {
+  const q = $('q').value.trim().toLowerCase();
+  shown = videos.filter(v => (!region || v.region === region) && match(q)(v));
   const s = $('sort').value;
   if (s === 'views') shown = [...shown].sort((a, b) => b.views - a.views);
   if (s === 'new') shown = [...shown].sort((a, b) => new Date(b.published) - new Date(a.published));
+  lists.t = shown;
   $('count').textContent = videos.length ? `영상 ${shown.length}개` : '';
-  if (!videos.length) {
-    $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>아직 영상 목록이 없어요</b>YouTube API 키를 연결하면 자동으로 채워져요.</div>';
-    return;
-  }
+  $('grid').className = 'grid' + (cur.shorts ? ' shorts' : '');
+  if (!videos.length) { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>아직 영상 목록이 없어요</b>잠시 후 다시 들어와 주세요.</div>'; return; }
   if (!shown.length) { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>검색 결과가 없어요</b>다른 단어로 찾아보세요.</div>'; return; }
   const showRank = cur.sort === 'rank' && s === 'default';
-  $('grid').innerHTML = shown.map((v, i) => `<button class="card" data-i="${i}">
-    <div class="th"><img loading="lazy" src="${esc(v.thumb)}" alt="">
-      ${showRank && v.rank && v.rank <= 50 ? `<span class="rank">${v.rank | 0}</span>` : ''}
-      ${v.region && cur.id === 'global' ? `<span class="flag">${esc(REGION[v.region] || v.region)}</span>` : ''}
-      ${v.live ? '<span class="dur live">LIVE</span>' : v.duration ? `<span class="dur">${dur(v.duration)}</span>` : ''}</div>
-    <div class="meta"><span class="av" style="background:hsl(${hue(v.channel)} 65% 45%)">${esc((v.channel || '?').trim()[0])}</span>
-      <div><h3>${esc(v.title)}</h3><p>${esc(v.channel)}<br>조회수 ${fmtViews(+v.views || 0)} · ${ago(v.published)}</p></div></div></button>`).join('');
+  $('grid').innerHTML = shown.map((v, i) => card(v, i, 't', { rank: showRank && v.rank ? v.rank | 0 : 0 })).join('');
 }
 
-function play(i) {
-  if (i < 0 || i >= shown.length) return;
-  idx = i; const v = shown[i];
+let playList = [];
+function play(list, i) {
+  if (list) playList = list;
+  if (i < 0 || i >= playList.length) return;
+  idx = i; const v = playList[i];
+  $('dlg').classList.toggle('vert', !!cur.shorts);
   $('player').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.title)}"></iframe>`;
   $('vt').textContent = v.title;
   $('vm').textContent = `${v.channel} · 조회수 ${fmtViews(+v.views || 0)} · ${ago(v.published)}`;
-  $('vl').href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-  $('prev').disabled = i === 0; $('next').disabled = i === shown.length - 1;
+  $('vl').href = cur.shorts ? `https://www.youtube.com/shorts/${encodeURIComponent(v.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+  $('prev').disabled = i === 0; $('next').disabled = i === playList.length - 1;
   if (!$('dlg').open) $('dlg').showModal();
 }
 
-$('grid').addEventListener('click', e => { const c = e.target.closest('.card[data-i]'); if (c) play(+c.dataset.i); });
+$('grid').addEventListener('click', e => {
+  const m = e.target.closest('[data-more]');
+  if (m) { sections[+m.dataset.more].n += STEP; drawHome(); return; }
+  const c = e.target.closest('.card[data-i]');
+  if (c) play(lists[c.dataset.l], +c.dataset.i);
+});
 $('regions').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; region = b.dataset.r; for (const x of $('regions').children) x.setAttribute('aria-pressed', x === b); draw(); });
 $('q').addEventListener('input', draw);
 $('sort').addEventListener('change', draw);
-$('next').onclick = () => play(idx + 1);
-$('prev').onclick = () => play(idx - 1);
+$('next').onclick = () => play(null, idx + 1);
+$('prev').onclick = () => play(null, idx - 1);
 $('close').onclick = () => $('dlg').close();
 $('dlg').addEventListener('close', () => { $('player').innerHTML = ''; });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+// 탭 목록 좌우 이동: 화살표, 마우스 휠, 드래그, 터치
+{
+  const nav = $('nav');
+  const arrows = () => { const max = nav.scrollWidth - nav.clientWidth; $('al').hidden = nav.scrollLeft <= 2; $('ar').hidden = nav.scrollLeft >= max - 2; };
+  $('al').onclick = () => nav.scrollBy({ left: -nav.clientWidth * 0.7 });
+  $('ar').onclick = () => nav.scrollBy({ left: nav.clientWidth * 0.7 });
+  nav.addEventListener('scroll', arrows, { passive: true });
+  new ResizeObserver(arrows).observe(nav);
+  nav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nav.scrollWidth > nav.clientWidth) { e.preventDefault(); nav.scrollLeft += e.deltaY; } }, { passive: false });
+  let down = null, moved = false;
+  nav.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = { x: e.clientX, left: nav.scrollLeft }; moved = false; });
+  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (!moved && Math.abs(dx) > 5) { moved = true; nav.classList.add('drag'); } if (moved) nav.scrollLeft = down.left - dx; });
+  addEventListener('pointerup', () => { down = null; setTimeout(() => nav.classList.remove('drag'), 0); });
+  nav.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  window.navArrows = arrows;
+}
 addEventListener('hashchange', () => open(location.hash.slice(1)));
 
 (async () => {

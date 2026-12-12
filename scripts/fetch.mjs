@@ -74,6 +74,7 @@ function slim(v) {
     views: Number(v.statistics?.viewCount || 0),
     likes: Number(v.statistics?.likeCount || 0),
     duration: v.contentDetails?.duration || '',
+    lang: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || undefined,
     live: v.snippet.liveBroadcastContent !== 'none' ? v.snippet.liveBroadcastContent : undefined
   };
 }
@@ -95,7 +96,7 @@ async function search(src) {
   const r = await yt('search', {
     part: 'id', type: 'video', q: src.q, regionCode: src.region || 'KR', relevanceLanguage: src.lang || 'ko',
     order: src.order || 'viewCount', publishedAfter: daysAgo(src.days || 7).toISOString(),
-    maxResults: Math.min(src.max || 20, 50), safeSearch: 'moderate'
+    maxResults: 50, safeSearch: 'moderate', videoDuration: src.short ? 'short' : undefined
   });
   return details((r.items || []).map(i => i.id.videoId));
 }
@@ -132,29 +133,77 @@ async function channels(src) {
   return mixed;
 }
 
+// ── 한국 영상 판별 ──────────────────────────────
+// 제목에 한글이 있거나, 영상 언어가 한국어이거나, 채널 국가가 한국이면 한국 영상으로 봐요.
+const channelCountry = new Map();
+async function loadCountries(ids) {
+  const need = [...new Set(ids)].filter(id => id && !channelCountry.has(id));
+  for (let i = 0; i < need.length; i += 50) {
+    const r = await yt('channels', { part: 'snippet', id: need.slice(i, i + 50).join(','), maxResults: 50 });
+    for (const c of r.items || []) channelCountry.set(c.id, c.snippet.country || '');
+    for (const id of need.slice(i, i + 50)) if (!channelCountry.has(id)) channelCountry.set(id, '');
+  }
+}
+const isKorean = v => /[가-힣]/.test(v.title) || /^ko/i.test(v.lang || '') || channelCountry.get(v.channelId) === 'KR';
+
+// ── 쇼츠 판별 ──────────────────────────────────
+// 3분 이하 영상은 youtube.com/shorts/ID 주소가 열리는지(200) 확인해요. 일반 영상은 다른 주소로 넘어가요.
+const secs = iso => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
+const shortCache = new Map();
+async function isShort(v) {
+  if (shortCache.has(v.id)) return shortCache.get(v.id);
+  let res = false;
+  const len = secs(v.duration);
+  if (/#shorts?\b/i.test(v.title)) res = true;
+  else if (len > 0 && len <= 180) {
+    try {
+      const r = await fetch(`https://www.youtube.com/shorts/${v.id}`, { method: 'HEAD', redirect: 'manual' });
+      res = r.status === 200;
+    } catch { res = len <= 60; }
+  }
+  shortCache.set(v.id, res);
+  return res;
+}
+async function markShorts(list) {
+  for (let i = 0; i < list.length; i += 16) await Promise.all(list.slice(i, i + 16).map(async v => { v.short = await isShort(v); }));
+}
+
 const results = {};
+const shortsPool = new Map();
 async function buildTab(tab) {
   if (results[tab.id]) return results[tab.id];
   let all = [];
-  for (const src of tab.sources) {
+  for (const src of tab.sources || []) {
     try {
       if (src.type === 'chart') all.push(...await chart(src));
       else if (src.type === 'search') all.push(...await search(src));
       else if (src.type === 'channels') all.push(...await channels(src));
-      else if (src.type === 'tabs') for (const id of src.ids) all.push(...await buildTab(config.tabs.find(t => t.id === id)));
+      else if (src.type === 'pool') all.push(...shortsPool.values());
     } catch (e) { console.warn(`  ! [${tab.id}] ${src.type} 실패: ${e.message}`); }
   }
   const seen = new Set();
-  all = all.filter(v => !seen.has(v.id) && seen.add(v.id));
+  all = all.filter(v => !seen.has(v.id) && seen.add(v.id)).map(v => ({ ...v }));
+  await loadCountries(all.map(v => v.channelId));
+  await markShorts(all);
+  const korea = tab.korea !== false;
+  for (const v of all) if (v.short && isKorean(v)) shortsPool.set(v.id, v);
+  all = all.filter(v => (tab.shorts ? v.short : !v.short) && (!korea || isKorean(v)));
   if (tab.sort === 'views') all.sort((a, b) => b.views - a.views);
-  results[tab.id] = all.slice(0, tab.limit || 50);
-  return results[tab.id];
+  all = all.slice(0, tab.limit || 50);
+  if (tab.sort === 'rank') {
+    const n = {};
+    for (const v of all) v.rank = n[v.region] = (n[v.region] || 0) + 1;
+  }
+  for (const v of all) { delete v.short; delete v.lang; delete v.source; }
+  results[tab.id] = all;
+  return all;
 }
 
 await mkdir(join(root, 'data'), { recursive: true });
 const updated = new Date().toISOString();
 const summary = [];
 for (const tab of config.tabs) {
+  if (!tab.sources) continue;
   const videos = await buildTab(tab);
   await writeFile(join(root, `data/${tab.id}.json`), JSON.stringify({ id: tab.id, updated, videos }));
   summary.push({ id: tab.id, count: videos.length });
