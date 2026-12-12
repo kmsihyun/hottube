@@ -170,9 +170,11 @@ async function markShorts(list) {
 }
 
 // ── 음악 플레이리스트 판별 ──────────────────────
-// 제목에 플레이리스트·노래 모음 같은 말이 있거나, 음악 카테고리인데 20분 넘게 이어지는 영상이에요.
+// 제목에 플레이리스트·노래 모음 같은 말이 있거나, 음악 카테고리의 20분 넘는 노래 모음이에요. 뉴스 영상은 빼요.
 const PLAYLIST_RE = /playlist|플레이리스트|(^|[\s\[(【|'"])플리($|[\s\])】|'",.!])|노래\s?모음|명곡\s?모음|연속\s?(재생|듣기)|광고\s?없는|카페\s?음악|매장\s?음악|공부할\s?때|\d+\s?(시간|hours?)[^|]{0,20}(음악|노래|music|songs?|bgm)|(음악|노래|music|songs?|bgm)[^|]{0,20}\d+\s?(시간|hours?)|\bbgm\s?모음|lofi|lo-fi|work\s?music|study\s?music/i;
-const isPlaylist = v => PLAYLIST_RE.test(v.title) || (v.cat === '10' && secs(v.duration) >= 1200);
+const MUSIC_WORD_RE = /mix|모음|music|노래|songs?|ost|bgm|연속|full\s?album|앨범/i;
+const isPlaylist = v => v.cat !== '25' && !/뉴스|news/i.test(v.title) &&
+  (PLAYLIST_RE.test(v.title) || (v.cat === '10' && secs(v.duration) >= 1200 && MUSIC_WORD_RE.test(v.title)));
 
 const results = {};
 const shortsPool = new Map();
@@ -216,7 +218,16 @@ const summary = [];
 for (const tab of config.tabs) {
   if (!tab.sources) continue;
   const videos = await buildTab(tab);
-  await writeFile(join(root, `data/${tab.id}.json`), JSON.stringify({ id: tab.id, updated, videos }));
+  const file = join(root, `data/${tab.id}.json`);
+  // 할당량 초과 같은 오류로 영상이 거의 안 모이면 이전 목록을 그대로 둬요.
+  let old = [];
+  try { old = JSON.parse(await readFile(file, 'utf8')).videos || []; } catch {}
+  if (videos.length < 5 && old.length > videos.length) {
+    console.warn(`  ! ${tab.label}: 새로 모은 영상이 ${videos.length}개라 이전 목록(${old.length}개)을 유지해요.`);
+    summary.push({ id: tab.id, count: old.length, kept: true });
+    continue;
+  }
+  await writeFile(file, JSON.stringify({ id: tab.id, updated, videos }));
   summary.push({ id: tab.id, count: videos.length });
   console.log(`✓ ${tab.label}: ${videos.length}개`);
 }
