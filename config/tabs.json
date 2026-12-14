@@ -158,12 +158,17 @@
         {
           "type": "search",
           "days": 2,
-          "max": 50
+          "duration": "medium"
         },
         {
           "type": "search",
           "days": 7,
-          "max": 50
+          "duration": "medium"
+        },
+        {
+          "type": "search",
+          "days": 7,
+          "duration": "long"
         },
         {
           "type": "all",

@@ -97,10 +97,10 @@ async function search(src) {
   const r = await yt('search', {
     part: 'id', type: 'video', q: src.q, regionCode: src.region || 'KR', relevanceLanguage: src.lang || 'ko',
     order: src.order || 'viewCount', publishedAfter: daysAgo(src.days || 7).toISOString(),
-    maxResults: 50, safeSearch: 'moderate', videoDuration: src.short ? 'short' : undefined
+    maxResults: 50, safeSearch: 'moderate', videoDuration: src.short ? 'short' : src.duration
   });
   const list = await details((r.items || []).map(i => i.id.videoId));
-  if (!src.q) console.log(`  [넓은 검색 ${src.days}일] ${list.length}개: ` + list.slice(0, 15).map(v => `${v.title.slice(0, 20)}(${Math.round(v.views / 1e4)}만)`).join(' / '));
+  if (!src.q) console.log(`  [넓은 검색 ${src.days}일 ${src.duration || ''}] ${list.length}개: ` + list.slice(0, 15).map(v => `${v.title.slice(0, 20)}(${Math.round(v.views / 1e4)}만)`).join(' / '));
   return list;
 }
 
