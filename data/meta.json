@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T04:16:55.985Z",
+ "updated": "2026-12-14T04:20:52.021Z",
  "tabs": [
   {
    "id": "hype1020",
@@ -11,11 +11,11 @@
   },
   {
    "id": "age4050",
-   "count": 42
+   "count": 41
   },
   {
    "id": "ent",
-   "count": 14
+   "count": 13
   },
   {
    "id": "kpop",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2129
+ "quotaUnits": 2238
 }
