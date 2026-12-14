@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T04:13:02.353Z",
+ "updated": "2026-12-14T04:16:55.985Z",
  "tabs": [
   {
    "id": "hype1020",
@@ -11,19 +11,19 @@
   },
   {
    "id": "age4050",
-   "count": 43
+   "count": 42
   },
   {
    "id": "ent",
-   "count": 13
+   "count": 14
   },
   {
    "id": "kpop",
-   "count": 19
+   "count": 18
   },
   {
    "id": "fancam",
-   "count": 34
+   "count": 37
   },
   {
    "id": "politics",
@@ -35,11 +35,11 @@
   },
   {
    "id": "world",
-   "count": 44
+   "count": 43
   },
   {
    "id": "global",
-   "count": 67
+   "count": 66
   },
   {
    "id": "hot",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2193
+ "quotaUnits": 2129
 }
