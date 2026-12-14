@@ -1,5 +1,5 @@
 {
-  "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치. 해외 탭(korea:false)을 뺀 모든 탭은 한국 영상만, 쇼츠는 shorts:true 탭에서만 보여줘요. pool은 다른 탭에서 걸러낸 쇼츠 모음. 음악 플레이리스트 영상은 playlist:true 탭에서만 보여줘요.",
+  "_설명": "탭별 영상 수집 기준. type: chart(나라별 인기 차트), channels(엄선 채널 최신 영상), search(키워드 검색), tabs(다른 탭 합치기). 카테고리 번호: 10 음악, 17 스포츠, 20 게임, 23 코미디, 24 엔터테인먼트, 25 뉴스·정치. 해외 탭(korea:false)을 뺀 모든 탭은 한국 영상만, 쇼츠는 shorts:true 탭에서만 보여줘요. pool은 다른 탭에서 걸러낸 쇼츠 모음. 음악 플레이리스트 영상은 playlist:true 탭에서만 보여줘요. sort trend: 올라온 뒤 시간당 조회수(빨리 뜨는 순). search에 q가 없으면 검색어 없이 최근 한국 영상 전체에서 조회수 높은 순으로 찾아요. all: 다른 탭에서 모은 영상 전체. longOk가 없는 탭은 90분 넘는 영상을 빼요.",
   "channelGroups": {
     "news": [
       {
@@ -150,18 +150,48 @@
   },
   "tabs": [
     {
+      "id": "hot",
+      "group": "topic",
+      "label": "지금 난리난 영상",
+      "desc": "최근 일주일 한국 영상 중 지금 가장 빨리 뜨는 영상 (핫튜브 자체 순위)",
+      "sources": [
+        {
+          "type": "search",
+          "days": 2,
+          "max": 50
+        },
+        {
+          "type": "search",
+          "days": 7,
+          "max": 50
+        },
+        {
+          "type": "all",
+          "days": 7
+        },
+        {
+          "type": "chart",
+          "region": "KR",
+          "max": 50
+        }
+      ],
+      "sort": "rank",
+      "limit": 50,
+      "red": true
+    },
+    {
       "id": "home",
       "group": "main",
       "label": "MZ 총집합",
       "short": "홈",
       "desc": "세대별로 지금 제일 많이 보는 영상 TOP 10",
       "sections": [
+        "hot",
         "hype1020",
         "after2030",
         "age4050"
       ],
       "moreSections": [
-        "hot",
         "ent",
         "kpop",
         "fancam",
@@ -182,18 +212,18 @@
         {
           "type": "chart",
           "region": "KR",
-          "category": 20,
-          "max": 15
-        },
-        {
-          "type": "chart",
-          "region": "KR",
           "category": 23,
           "max": 15
         },
         {
           "type": "search",
           "q": "챌린지",
+          "days": 7,
+          "max": 15
+        },
+        {
+          "type": "search",
+          "q": "요즘 유행",
           "days": 7,
           "max": 15
         },
@@ -211,7 +241,7 @@
           "perChannel": 3
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 50
     },
     {
@@ -252,7 +282,7 @@
           "perChannel": 3
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 50
     },
     {
@@ -293,22 +323,7 @@
           "perChannel": 4
         }
       ],
-      "sort": "views",
-      "limit": 50
-    },
-    {
-      "id": "hot",
-      "group": "topic",
-      "label": "지금 난리난 영상",
-      "desc": "한국 유튜브 인기 급상승",
-      "sources": [
-        {
-          "type": "chart",
-          "region": "KR",
-          "max": 50
-        }
-      ],
-      "sort": "rank",
+      "sort": "trend",
       "limit": 50
     },
     {
@@ -328,9 +343,19 @@
           "q": "연예 뉴스",
           "days": 3,
           "max": 20
+        },
+        {
+          "type": "search",
+          "q": "예능 하이라이트",
+          "days": 7
+        },
+        {
+          "type": "search",
+          "q": "연예 이슈",
+          "days": 7
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 40
     },
     {
@@ -352,7 +377,7 @@
           "days": 14
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 50
     },
     {
@@ -374,7 +399,7 @@
           "max": 15
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 40
     },
     {
@@ -393,7 +418,8 @@
         }
       ],
       "sort": "balanced",
-      "limit": 45
+      "limit": 45,
+      "longOk": true
     },
     {
       "id": "domestic",
@@ -412,7 +438,8 @@
         }
       ],
       "sort": "balanced",
-      "limit": 45
+      "limit": 45,
+      "longOk": true
     },
     {
       "id": "world",
@@ -443,7 +470,8 @@
         }
       ],
       "sort": "balanced",
-      "limit": 45
+      "limit": 45,
+      "longOk": true
     },
     {
       "id": "global",
@@ -504,7 +532,7 @@
           "short": true
         }
       ],
-      "sort": "views",
+      "sort": "trend",
       "limit": 60
     },
     {
@@ -528,8 +556,9 @@
           "days": 30
         }
       ],
-      "sort": "views",
-      "limit": 50
+      "sort": "trend",
+      "limit": 50,
+      "longOk": true
     }
   ],
   "_세대별채널근거": "gen1020~gen4050 채널 목록의 근거는 docs/age-sources.md 에 있어요. 1년에 한두 번 새 자료로 다시 확인하세요."

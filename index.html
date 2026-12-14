@@ -46,6 +46,10 @@ nav.drag a{pointer-events:none}
 nav a{flex:none;height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--chip);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s}
 nav a:hover{background:var(--chip2)}
 nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700;gap:7px;padding-left:10px;box-shadow:0 2px 0 var(--red)}
+nav a.red{background:var(--red);color:#fff;font-weight:700}
+nav a.red:hover{background:var(--red2)}
+nav a.red[aria-current]{background:var(--red2);box-shadow:0 2px 0 var(--ink)}
+nav a.red .eq i{background:#fff}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
 .eq i{width:3px;background:var(--red);border-radius:1px;animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
@@ -206,7 +210,7 @@ footer div{max-width:1400px;margin:0 auto;padding:20px}
 <section id="head"></section>
 <main>
   <div class="bar" id="bar"><div class="regions" id="regions"></div><span class="count" id="count"></span>
-    <select id="sort" aria-label="정렬"><option value="default">추천순</option><option value="views">조회수순</option><option value="new">최신순</option></select>
+    <select id="sort" aria-label="정렬"><option value="default">지금 뜨는 순</option><option value="views">조회수순</option><option value="new">최신순</option></select>
   </div>
   <div class="grid" id="grid"></div>
 </main>
@@ -273,7 +277,7 @@ async function tabData(id) {
 
 function renderNav() {
   $('nav').innerHTML = tabs.map(t =>
-    (cur && cur.id === t.id ? `<a href="#${t.id}" aria-current="page"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : `<a href="#${t.id}">`) + `${esc(t.id === 'home' ? '전체' : t.label)}</a>`).join('');
+    (cur && cur.id === t.id ? `<a href="#${t.id}"${t.red ? ' class="red"' : ''} aria-current="page"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : `<a href="#${t.id}"${t.red ? ' class="red"' : ''}>`) + `${esc(t.id === 'home' ? '전체' : t.label)}</a>`).join('');
   $('nav').querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   window.navArrows?.();
 }

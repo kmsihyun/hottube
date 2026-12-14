@@ -183,6 +183,9 @@ const isPlaylist = v => v.cat !== '25' && !/뉴스|news/i.test(v.title) &&
 const results = {};
 const shortsPool = new Map();
 const playlistPool = new Map();
+const allPool = new Map();
+// 빨리 뜨는 정도: 올라온 뒤 지난 시간으로 조회수를 나눠요. 어제 50만회 영상이 2주 전 200만회 영상보다 앞서요.
+const trend = v => (v.views || 0) / Math.pow((Date.now() - new Date(v.published)) / 36e5 + 2, 0.85);
 async function buildTab(tab) {
   if (results[tab.id]) return results[tab.id];
   let all = [];
@@ -192,6 +195,7 @@ async function buildTab(tab) {
       else if (src.type === 'search') all.push(...await search(src));
       else if (src.type === 'channels') all.push(...await channels(src));
       else if (src.type === 'pool') all.push(...(tab.playlist ? playlistPool : shortsPool).values());
+      else if (src.type === 'all') { const since = daysAgo(src.days || 7); all.push(...[...allPool.values()].filter(v => new Date(v.published) >= since)); }
     } catch (e) { console.warn(`  ! [${tab.id}] ${src.type} 실패: ${e.message}`); }
   }
   const seen = new Set();
@@ -203,13 +207,17 @@ async function buildTab(tab) {
     v.playlist = !v.short && isPlaylist(v);
     if (v.short && isKorean(v)) shortsPool.set(v.id, v);
     if (v.playlist) playlistPool.set(v.id, v);
+    if (!v.short && !v.playlist && isKorean(v)) allPool.set(v.id, v);
   }
+  const maxSec = (tab.maxMinutes || 90) * 60;
+  if (!tab.longOk && !tab.shorts) all = all.filter(v => v.live || secs(v.duration) <= maxSec);
   all = all.filter(v => (tab.shorts ? v.short : !v.short) && (tab.playlist ? v.playlist : !v.playlist) && (tab.playlist || !korea || isKorean(v)));
   if (tab.sort === 'views') all.sort((a, b) => b.views - a.views);
+  if (tab.sort === 'trend' || (tab.sort === 'rank' && korea)) all.sort((a, b) => trend(b) - trend(a));
   all = all.slice(0, tab.limit || 50);
   if (tab.sort === 'rank') {
     const n = {};
-    for (const v of all) v.rank = n[v.region] = (n[v.region] || 0) + 1;
+    for (const v of all) { const k = korea ? "kr" : v.region; v.rank = n[k] = (n[k] || 0) + 1; }
   }
   for (const v of all) { if (channelSubs.has(v.channelId)) v.subs = channelSubs.get(v.channelId); delete v.short; delete v.playlist; delete v.lang; delete v.source; delete v.cat; }
   results[tab.id] = all;
@@ -219,7 +227,9 @@ async function buildTab(tab) {
 await mkdir(join(root, 'data'), { recursive: true });
 const updated = new Date().toISOString();
 const summary = [];
-for (const tab of config.tabs) {
+// 다른 탭 결과를 모아 쓰는 탭(pool, all)은 마지막에 만들어요.
+const usesPool = t => (t.sources || []).some(s => s.type === 'pool' || s.type === 'all');
+for (const tab of [...config.tabs.filter(t => !usesPool(t)), ...config.tabs.filter(usesPool)]) {
   if (!tab.sources) continue;
   const videos = await buildTab(tab);
   const file = join(root, `data/${tab.id}.json`);
