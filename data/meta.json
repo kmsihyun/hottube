@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-13T06:34:12.377Z",
+ "updated": "2026-12-14T00:00:04.564Z",
  "tabs": [
   {
    "id": "hype1020",
-   "count": 31
+   "count": 30
   },
   {
    "id": "after2030",
-   "count": 49
+   "count": 44
   },
   {
    "id": "age4050",
-   "count": 41
+   "count": 50
   },
   {
    "id": "hot",
-   "count": 37
+   "count": 38
   },
   {
    "id": "ent",
@@ -27,24 +27,23 @@
   },
   {
    "id": "fancam",
-   "count": 30,
-   "kept": true
+   "count": 36
   },
   {
    "id": "politics",
-   "count": 43
+   "count": 44
   },
   {
    "id": "domestic",
-   "count": 33
+   "count": 30
   },
   {
    "id": "world",
-   "count": 22
+   "count": 45
   },
   {
    "id": "global",
-   "count": 76
+   "count": 78
   },
   {
    "id": "shorts",
@@ -52,9 +51,8 @@
   },
   {
    "id": "playlist",
-   "count": 31,
-   "kept": true
+   "count": 50
   }
  ],
- "quotaUnits": 1810
+ "quotaUnits": 1787
 }
