@@ -99,7 +99,9 @@ async function search(src) {
     order: src.order || 'viewCount', publishedAfter: daysAgo(src.days || 7).toISOString(),
     maxResults: 50, safeSearch: 'moderate', videoDuration: src.short ? 'short' : undefined
   });
-  return details((r.items || []).map(i => i.id.videoId));
+  const list = await details((r.items || []).map(i => i.id.videoId));
+  if (!src.q) console.log(`  [넓은 검색 ${src.days}일] ${list.length}개: ` + list.slice(0, 15).map(v => `${v.title.slice(0, 20)}(${Math.round(v.views / 1e4)}만)`).join(' / '));
+  return list;
 }
 
 const uploadsCache = new Map();
@@ -209,6 +211,8 @@ async function buildTab(tab) {
     if (v.playlist) playlistPool.set(v.id, v);
     if (!v.short && !v.playlist && isKorean(v)) allPool.set(v.id, v);
   }
+  // 광고로 돌린 영상(조회수만 높고 좋아요가 거의 없음)은 빼요.
+  all = all.filter(v => !(v.views > 2e5 && v.likes / v.views < 0.0015));
   const maxSec = (tab.maxMinutes || 90) * 60;
   if (!tab.longOk && !tab.shorts) all = all.filter(v => v.live || secs(v.duration) <= maxSec);
   all = all.filter(v => (tab.shorts ? v.short : !v.short) && (tab.playlist ? v.playlist : !v.playlist) && (tab.playlist || !korea || isKorean(v)));
