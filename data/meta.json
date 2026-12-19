@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-19T14:28:05.171Z",
+ "updated": "2026-12-19T19:55:38.442Z",
  "tabs": [
   {
    "id": "hype1020",
-   "count": 18
+   "count": 21
   },
   {
    "id": "after2030",
@@ -11,11 +11,11 @@
   },
   {
    "id": "age4050",
-   "count": 38
+   "count": 39
   },
   {
    "id": "ent",
-   "count": 18
+   "count": 20
   },
   {
    "id": "kpop",
@@ -39,7 +39,7 @@
   },
   {
    "id": "global",
-   "count": 68
+   "count": 64
   },
   {
    "id": "hot",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2273
+ "quotaUnits": 2261
 }
