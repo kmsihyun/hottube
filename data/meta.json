@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T19:55:38.442Z",
+ "updated": "2026-12-20T05:29:19.790Z",
  "tabs": [
   {
    "id": "hype1020",
@@ -11,15 +11,15 @@
   },
   {
    "id": "age4050",
-   "count": 39
+   "count": 42
   },
   {
    "id": "ent",
-   "count": 20
+   "count": 15
   },
   {
    "id": "kpop",
-   "count": 24
+   "count": 20
   },
   {
    "id": "fancam",
@@ -31,7 +31,7 @@
   },
   {
    "id": "domestic",
-   "count": 35
+   "count": 29
   },
   {
    "id": "world",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2261
+ "quotaUnits": 2301
 }
