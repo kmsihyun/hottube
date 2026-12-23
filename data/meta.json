@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-23T15:55:50.328Z",
+ "updated": "2026-12-23T21:26:25.571Z",
  "tabs": [
   {
    "id": "hype1020",
-   "count": 21
+   "count": 19
   },
   {
    "id": "after2030",
@@ -27,19 +27,19 @@
   },
   {
    "id": "politics",
-   "count": 45
+   "count": 44
   },
   {
    "id": "domestic",
-   "count": 25
+   "count": 28
   },
   {
    "id": "world",
-   "count": 45
+   "count": 44
   },
   {
    "id": "global",
-   "count": 59
+   "count": 62
   },
   {
    "id": "hot",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2314
+ "quotaUnits": 2250
 }
