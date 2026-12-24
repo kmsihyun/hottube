@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:51:25.707Z",
+ "updated": "2026-12-24T21:23:55.110Z",
  "tabs": [
   {
    "id": "hype1020",
@@ -7,11 +7,11 @@
   },
   {
    "id": "after2030",
-   "count": 47
+   "count": 50
   },
   {
    "id": "age4050",
-   "count": 38
+   "count": 41
   },
   {
    "id": "ent",
@@ -31,7 +31,7 @@
   },
   {
    "id": "domestic",
-   "count": 35
+   "count": 34
   },
   {
    "id": "world",
@@ -39,7 +39,7 @@
   },
   {
    "id": "global",
-   "count": 63
+   "count": 58
   },
   {
    "id": "hot",
@@ -54,5 +54,5 @@
    "count": 50
   }
  ],
- "quotaUnits": 2276
+ "quotaUnits": 2278
 }
